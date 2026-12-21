@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DimProf - Продаж квартир та нерухомості</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#0f5132'
+                        },
+                        accent: {
+                            500: '#2563eb',
+                            600: '#1d4ed8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .toast-enter {
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        .toast-enter-active {
+            transform: translateY(0);
+            opacity: 1;
+            transition: all 300ms ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 bg-brand-600 rounded-xl flex items-center justify-center text-white text-xl shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-building-user"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold bg-gradient-to-r from-brand-700 via-brand-600 to-accent-600 bg-clip-text text-transparent">DimProf</span>
+                        <span class="block text-xs text-slate-500 font-medium tracking-wider">НЕРУХОМІСТЬ</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Navigation -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-700">
+                    <a href="#catalog" class="hover:text-brand-600 transition-colors">Каталог</a>
+                    <a href="#map-section" class="hover:text-brand-600 transition-colors">Карта</a>
+                    <a href="#calculator" class="hover:text-brand-600 transition-colors">єОселя Калькулятор</a>
+                    <a href="#submit-listing" class="hover:text-brand-600 transition-colors">Продати квартиру</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleFavoritesModal()" class="relative p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition-all">
+                        <i class="fa-regular fa-heart text-xl"></i>
+                        <span id="fav-count" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-md">0</span>
+                    </button>
+                    
+                    <button onclick="openConsultationModal()" class="hidden sm:flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-brand-500/20 transition-all hover:shadow-lg">
+                        <i class="fa-solid fa-phone text-sm"></i>
+                        <span>Консультація</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-3">
+            <a href="#catalog" onclick="toggleMobileMenu()" class="block py-2 text-slate-700 font-medium hover:text-brand-600">Каталог</a>
+            <a href="#map-section" onclick="toggleMobileMenu()" class="block py-2 text-slate-700 font-medium hover:text-brand-600">Карта об'єктів</a>
+            <a href="#calculator" onclick="toggleMobileMenu()" class="block py-2 text-slate-700 font-medium hover:text-brand-600">єОселя Калькулятор</a>
+            <a href="#submit-listing" onclick="toggleMobileMenu()" class="block py-2 text-slate-700 font-medium hover:text-brand-600">Продати квартиру</a>
+            <button onclick="toggleMobileMenu(); openConsultationModal();" class="w-full bg-brand-600 text-white py-2.5 rounded-xl font-semibold mt-2">
+                Замовити дзвінок
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-slate-900 text-white py-20 lg:py-28 overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-40 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-transparent z-0"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs sm:text-sm font-semibold border border-brand-500/30 mb-6 backdrop-blur-sm">
+                <i class="fa-solid fa-sparkles"></i> Найбільша база перевірених квартир
+            </span>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight">
+                Знайдіть квартиру своєї мрії легко та безпечно
+            </h1>
+            <p class="mt-4 text-base sm:text-xl text-slate-300 max-w-2xl mx-auto font-normal">
+                Продаж первинної та вторинної нерухомості з можливістю купівлі за програмою єОселя 3% та 7%.
+            </p>
+
+            <!-- Quick Search Bar Container -->
+            <div class="mt-10 max-w-5xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-2xl text-slate-800 border border-white/20">
+                <form id="hero-search-form" onsubmit="handleSearchSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Location / District -->
+                    <div class="text-left">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Район</label>
+                        <select id="quick-district" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="all">Усі райони</option>
+                            <option value="Центр">Центр</option>
+                            <option value="Північний">Північний</option>
+                            <option value="Зелений Гай">Зелений Гай</option>
+                            <option value="Набережна">Набережна</option>
+                        </select>
+                    </div>
+
+                    <!-- Room Count -->
+                    <div class="text-left">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Кімнати</label>
+                        <select id="quick-rooms" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="all">Будь-яка</option>
+                            <option value="1">1-кімнатна</option>
+                            <option value="2">2-кімнатна</option>
+                            <option value="3">3-кімнатна</option>
+                            <option value="4+">4+ кімнат</option>
+                        </select>
+                    </div>
+
+                    <!-- Market Type -->
+                    <div class="text-left">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Тип ринку</label>
+                        <select id="quick-market" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="all">Усі об'єкти</option>
+                            <option value="Новобудова">Новобудова</option>
+                            <option value="Вторинний">Вторинний ринок</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Search -->
+                    <div class="text-left flex items-end">
+                        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-lg shadow-brand-600/30 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Знайти</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Property Catalog Section -->
+    <section id="catalog" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Каталог квартир</h2>
+                <p class="text-slate-500 text-sm sm:text-base mt-1">Знайдено об'єктів: <span id="properties-count" class="font-bold text-brand-600">0</span></p>
+            </div>
+
+            <!-- Sorting & Search Control -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="relative flex-1 min-w-[200px]">
+                    <input type="text" id="keyword-search" oninput="applyFilters()" placeholder="Пошук за адресою чи ЖК..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                </div>
+
+                <select id="sort-select" onchange="applyFilters()" class="bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="newest">Спочатку нові</option>
+                    <option value="price-asc">Ціна (від дешевшого)</option>
+                    <option value="price-desc">Ціна (від дорожчого)</option>
+                    <option value="area-desc">За площею (більша)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Layout Grid: Sidebar Filters + Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-600"></i> Фільтри
+                    </h3>
+                    <button onclick="resetFilters()" class="text-xs text-slate-400 hover:text-brand-600 font-medium">Скинути</button>
+                </div>
+
+                <!-- Price Range Slider -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                        Бюджет ($): <span id="price-range-label" class="text-brand-600 font-extrabold">до $150,000</span>
+                    </label>
+                    <input type="range" id="price-filter" min="30000" max="200000" step="5000" value="200000" oninput="updatePriceLabel(this.value); applyFilters();" class="w-full accent-brand-600 cursor-pointer">
+                    <div class="flex justify-between text-xs text-slate-400 mt-1 font-semibold">
+                        <span>$30k</span>
+                        <span>$100k</span>
+                        <span>$200k+</span>
+                    </div>
+                </div>
+
+                <!-- Rooms Options -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Кількість кімнат</label>
+                    <div class="grid grid-cols-4 gap-2" id="room-buttons">
+                        <button data-room="all" onclick="selectRoomFilter(this)" class="room-btn active bg-brand-600 text-white font-medium text-xs py-2 rounded-xl transition-all">Усі</button>
+                        <button data-room="1" onclick="selectRoomFilter(this)" class="room-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs py-2 rounded-xl transition-all">1</button>
+                        <button data-room="2" onclick="selectRoomFilter(this)" class="room-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs py-2 rounded-xl transition-all">2</button>
+                        <button data-room="3" onclick="selectRoomFilter(this)" class="room-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs py-2 rounded-xl transition-all">3+</button>
+                    </div>
+                </div>
+
+                <!-- Districts -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Район міста</label>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="Центр" onchange="applyFilters()" class="district-checkbox rounded text-brand-600 focus:ring-brand-500">
+                            <span>Центр</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="Північний" onchange="applyFilters()" class="district-checkbox rounded text-brand-600 focus:ring-brand-500">
+                            <span>Північний</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="Зелений Гай" onchange="applyFilters()" class="district-checkbox rounded text-brand-600 focus:ring-brand-500">
+                            <span>Зелений Гай</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" value="Набережна" onchange="applyFilters()" class="district-checkbox rounded text-brand-600 focus:ring-brand-500">
+                            <span>Набережна</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Market Type -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Тип ринку</label>
+                    <select id="market-filter" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl px-3 py-2">
+                        <option value="all">Усі ринки</option>
+                        <option value="Новобудова">Новобудова</option>
+                        <option value="Вторинний">Вторинний ринок</option>
+                    </select>
+                </div>
+
+                <!-- Special Tags / Options -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Особливості</label>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="eoselya-only" onchange="applyFilters()" class="rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">єОселя</span> Доступна іпотека
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Cards Container Grid -->
+            <div class="lg:col-span-3">
+                <div id="properties-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Cards will be dynamically loaded here via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="no-results" class="hidden flex-col items-center justify-center text-center p-12 bg-white rounded-2xl border border-slate-200">
+                    <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-house-circle-xmark"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">Квартир не знайдено</h3>
+                    <p class="text-slate-500 text-sm mt-1 max-w-sm">Спробуйте змінити параметри фільтрації або пошуковий запит.</p>
+                    <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-brand-600 text-white font-semibold text-sm rounded-xl hover:bg-brand-700 transition">Скинути фільтри</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Preview Section -->
+    <section id="map-section" class="py-16 bg-slate-100 border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <span class="text-xs font-bold text-brand-600 tracking-wider uppercase">Геолокація</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Інтерактивна карта об'єктів</h2>
+                <p class="text-slate-500 text-sm mt-1">Клацніть на мітку, щоб швидко переглянути характеристики квартири на карті міста.</p>
+            </div>
+
+            <!-- Mock Interactive Map Container -->
+            <div class="relative w-full h-[450px] bg-slate-200 rounded-3xl overflow-hidden shadow-inner border border-slate-300">
+                <!-- Map Background Image -->
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=80" alt="Карта міста" class="w-full h-full object-cover filter brightness-95 contrast-105">
+                
+                <!-- Pins overlay (simulated map pins) -->
+                <div id="map-pins-container" class="absolute inset-0">
+                    <!-- Map pins injected by JS -->
+                </div>
+
+                <!-- Quick Property Map Card Overlay -->
+                <div id="map-card-popup" class="hidden absolute bottom-6 left-6 right-6 sm:right-auto sm:max-w-sm bg-white p-4 rounded-2xl shadow-2xl border border-slate-100 z-20">
+                    <button onclick="closeMapCard()" class="absolute top-2 right-2 text-slate-400 hover:text-slate-600 w-6 h-6 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div id="map-card-content">
+                        <!-- Dynamic map card content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mortgage / єОселя Calculator Section -->
+    <section id="calculator" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-brand-950 rounded-3xl p-6 sm:p-10 text-white shadow-2xl">
+            <div class="max-w-3xl mb-8">
+                <span class="px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-xs font-semibold border border-brand-500/30">
+                    Пільгова іпотека
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold mt-3">Іпотечний калькулятор єОселя</h2>
+                <p class="text-slate-300 text-sm sm:text-base mt-2">
+                    Розрахуйте свій орієнтовний щомісячний платіж для купівлі квартири в кредит.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Inputs Column -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Property Price -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-2">
+                            <label for="calc-price" class="text-slate-300">Вартість нерухомості ($)</label>
+                            <span id="calc-price-val" class="text-brand-400 font-bold">$65,000</span>
+                        </div>
+                        <input type="range" id="calc-price" min="20000" max="250000" step="1000" value="65000" oninput="calculateMortgage()" class="w-full accent-brand-500 cursor-pointer">
+                    </div>
+
+                    <!-- Down Payment -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-2">
+                            <label for="calc-downpayment" class="text-slate-300">Перший внесок (%)</label>
+                            <span id="calc-down-val" class="text-brand-400 font-bold">20% ($13,000)</span>
+                        </div>
+                        <input type="range" id="calc-downpayment" min="20" max="70" step="5" value="20" oninput="calculateMortgage()" class="w-full accent-brand-500 cursor-pointer">
+                    </div>
+
+                    <!-- Term (Years) -->
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold mb-2">
+                            <label for="calc-term" class="text-slate-300">Термін кредитування (років)</label>
+                            <span id="calc-term-val" class="text-brand-400 font-bold">20 років</span>
+                        </div>
+                        <input type="range" id="calc-term" min="1" max="20" step="1" value="20" oninput="calculateMortgage()" class="w-full accent-brand-500 cursor-pointer">
+                    </div>
+
+                    <!-- Interest Rate Program -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Річна ставка кредитування</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button type="button" onclick="setInterestRate(3, this)" class="rate-btn active bg-brand-600 text-white font-semibold py-2 px-3 rounded-xl text-xs sm:text-sm border border-brand-500 transition">
+                                3% (єОселя пільгова)
+                            </button>
+                            <button type="button" onclick="setInterestRate(7, this)" class="rate-btn bg-slate-800 text-slate-300 font-semibold py-2 px-3 rounded-xl text-xs sm:text-sm border border-slate-700 hover:bg-slate-700 transition">
+                                7% (єОселя загальна)
+                            </button>
+                            <button type="button" onclick="setInterestRate(12, this)" class="rate-btn bg-slate-800 text-slate-300 font-semibold py-2 px-3 rounded-xl text-xs sm:text-sm border border-slate-700 hover:bg-slate-700 transition">
+                                12% (Комерційна)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculation Results Column -->
+                <div class="lg:col-span-5 bg-slate-800/80 backdrop-blur border border-slate-700 p-6 rounded-2xl flex flex-col justify-between h-full">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase font-bold tracking-wider">Щомісячний платіж</span>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-brand-400 mt-1 mb-6" id="calc-monthly-payment">
+                            $320 / міс.
+                        </div>
+
+                        <div class="space-y-3 text-sm border-t border-slate-700 pt-4">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Сума кредиту:</span>
+                                <span id="calc-loan-amount" class="font-bold text-white">$52,000</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Загальна переплата:</span>
+                                <span id="calc-overpayment" class="font-bold text-white">$17,200</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Загальна сума виплат:</span>
+                                <span id="calc-total-paid" class="font-bold text-white">$69,200</span>
+                            </div>
+                        </div>
+
+                        <!-- Graphical ratio bar -->
+                        <div class="mt-6">
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span>Тіло кредиту</span>
+                                <span>Переплата</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden flex">
+                                <div id="calc-bar-body" class="bg-brand-500 h-full" style="width: 75%;"></div>
+                                <div id="calc-bar-overpayment" class="bg-amber-500 h-full" style="width: 25%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openConsultationModal('Консультація по єОселя')" class="w-full mt-8 bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-brand-600/30">
+                        Подати заявку на іпотеку
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Submit Property Section -->
+    <section id="submit-listing" class="py-16 bg-white border-t border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold text-brand-600 tracking-wider uppercase">Власникам</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Бажаєте продати свою квартиру?</h2>
+                <p class="text-slate-500 text-sm mt-2 max-w-xl mx-auto">
+                    Заповніть коротку форму, і наші ріелтори допоможуть вам оцінити та швидко продати нерухомість за найкращою ціною.
+                </p>
+            </div>
+
+            <form onsubmit="handleAddProperty(event)" class="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-6 shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Назва оголошення / ЖК *</label>
+                        <input type="text" required placeholder="напр. 2-к квартира в ЖК Сонячний" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Район *</label>
+                        <select required class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="Центр">Центр</option>
+                            <option value="Північний">Північний</option>
+                            <option value="Зелений Гай">Зелений Гай</option>
+                            <option value="Набережна">Набережна</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Бажана ціна ($) *</label>
+                        <input type="number" required placeholder="65000" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Загальна площа (м²) *</label>
+                        <input type="number" required placeholder="54" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Кількість кімнат *</label>
+                        <select required class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4+">4+</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Ваш телефон *</label>
+                        <input type="tel" required placeholder="+380 (97) 000-00-00" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Опис об'єкта</label>
+                    <textarea rows="3" placeholder="Розкажіть про стан ремонту, поверх, інфраструктуру поруч..." class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+
+                <!-- Mock Photo Upload -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Фотографії квартири</label>
+                    <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center hover:bg-slate-100 transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 mb-2"></i>
+                        <p class="text-sm font-medium text-slate-600">Перетягніть фото сюди або натисніть для вибору</p>
+                        <p class="text-xs text-slate-400 mt-1">PNG, JPG до 10MB</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-500/20 transition">
+                    Опублікувати оголошення
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Property Details Modal -->
+    <div id="property-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col my-auto">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div>
+                    <span id="modal-market-tag" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-100 text-brand-800">
+                        Новобудова
+                    </span>
+                    <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Назва об'єкта</h3>
+                    <p id="modal-address" class="text-xs sm:text-sm text-slate-500 flex items-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-location-dot"></i> Адреса
+                    </p>
+                </div>
+                <button onclick="closePropertyModal()" class="w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body Scrollable -->
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar space-y-6">
+                <!-- Main Image Preview Gallery -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2 h-64 sm:h-80 rounded-2xl overflow-hidden bg-slate-100 relative">
+                        <img id="modal-main-img" src="" alt="Фото об'єкта" class="w-full h-full object-cover">
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-1 gap-3 h-64 sm:h-80">
+                        <div class="rounded-2xl overflow-hidden bg-slate-100 h-full">
+                            <img id="modal-sub-img1" src="" alt="Планування" class="w-full h-full object-cover">
+                        </div>
+                        <div class="rounded-2xl overflow-hidden bg-slate-100 h-full relative group cursor-pointer">
+                            <img id="modal-sub-img2" src="" alt="Інтер'єр" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-slate-900/40 flex items-center justify-center text-white font-semibold text-xs">
+                                Планування
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Specs Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <div class="text-center border-r border-slate-200 last:border-none">
+                        <span class="text-xs text-slate-400 block font-medium">Ціна</span>
+                        <span id="modal-price" class="text-lg font-bold text-brand-600">$0</span>
+                    </div>
+                    <div class="text-center border-r border-slate-200 last:border-none">
+                        <span class="text-xs text-slate-400 block font-medium">Площа</span>
+                        <span id="modal-area" class="text-lg font-bold text-slate-800">0 м²</span>
+                    </div>
+                    <div class="text-center border-r border-slate-200 last:border-none">
+                        <span class="text-xs text-slate-400 block font-medium">Поверх</span>
+                        <span id="modal-floor" class="text-lg font-bold text-slate-800">0/0</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block font-medium">Кімнат</span>
+                        <span id="modal-rooms" class="text-lg font-bold text-slate-800">0</span>
+                    </div>
+                </div>
+
+                <!-- Features checklist -->
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-3">Особливості та зручності:</h4>
+                    <div id="modal-features" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm text-slate-600">
+                        <!-- Features checklist dynamically rendered -->
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Опис квартири:</h4>
+                    <p id="modal-description" class="text-sm text-slate-600 leading-relaxed">
+                        Детальний опис...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 sm:p-6 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <span class="text-xs text-slate-400 block">Ціна за м²</span>
+                    <span id="modal-sqm-price" class="text-base font-bold text-slate-800">$0 / м²</span>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <button id="modal-fav-btn" onclick="toggleModalFavorite()" class="px-4 py-2.5 border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-100 transition">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <button onclick="closePropertyModal(); openConsultationModal('Запит по об\'єкту');" class="flex-1 sm:flex-initial bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-brand-500/20 transition">
+                        Записатися на перегляд
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Drawer Modal -->
+    <div id="favorites-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between p-6">
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-heart text-red-500"></i> Збережені об'єкти
+                    </h3>
+                    <button onclick="toggleFavoritesModal()" class="text-slate-400 hover:text-slate-600">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <div id="favorites-list" class="space-y-4 overflow-y-auto max-h-[calc(100vh-200px)] custom-scrollbar">
+                    <!-- Dynamic List of Favorites -->
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+                <button onclick="toggleFavoritesModal(); openConsultationModal('Запит щодо обраних квартир');" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl transition">
+                    Отримати консультацію по обраним
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation Request Modal -->
+    <div id="consultation-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeConsultationModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <h3 id="consultation-title" class="text-2xl font-extrabold text-slate-900 mb-2">Замовити консультацію</h3>
+            <p class="text-slate-500 text-sm mb-6">Залиште свої дані, і наш менеджер зв'яжеться з вами протягом 15 хвилин.</p>
+
+            <form onsubmit="handleConsultationSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ваше ім'я</label>
+                    <input type="text" required placeholder="Олександр" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Номер телефону</label>
+                    <input type="tel" required placeholder="+380 (97) 000-00-00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Коментар або питання</label>
+                    <textarea rows="2" placeholder="Цікавить квартира в ЖК..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-500/20 transition">
+                    Відправити заявку
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 text-white text-xl font-bold mb-3">
+                        <i class="fa-solid fa-building-user text-brand-500"></i>
+                        <span>DimProf</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Ваш надійний партнер у світі нерухомості. Купівля, продажа та іпотечне кредитування єОселя.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-bold mb-3">Навігація</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#catalog" class="hover:text-white transition">Каталог квартир</a></li>
+                        <li><a href="#map-section" class="hover:text-white transition">Карта об'єктів</a></li>
+                        <li><a href="#calculator" class="hover:text-white transition">єОселя Калькулятор</a></li>
+                        <li><a href="#submit-listing" class="hover:text-white transition">Продати квартиру</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-bold mb-3">Контакoffice</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><i class="fa-solid fa-phone text-brand-500 mr-2"></i> +380 (800) 33-44-55</li>
+                        <li><i class="fa-solid fa-envelope text-brand-500 mr-2"></i> info@dimprof.ua</li>
+                        <li><i class="fa-solid fa-location-dot text-brand-500 mr-2"></i> м. Київ, вул. Хрещатик, 15</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-sm font-bold mb-3">Години роботи</h4>
+                    <p class="text-xs text-slate-400">Пн - Пт: 09:00 - 19:00</p>
+                    <p class="text-xs text-slate-400">Сб - Нд: 10:00 - 16:00</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
+                &copy; 2026 DimProf Недвижимость. Усі права захищені.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data Store: Sample Apartment Listings
+        const sampleProperties = [
+            {
+                id: 1,
+                title: "Сучасна 2-к квартира в ЖК 'Гранд Парк'",
+                price: 68000,
+                area: 58,
+                rooms: 2,
+                floor: "5/12",
+                district: "Центр",
+                market: "Новобудова",
+                address: "вул. Центральна, 42",
+                eoselya: true,
+                badge: "Топ",
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+                features: ["Балкон", "Підземний паркінг", "Індивідуальне опалення", "Дизайнерський ремонт"],
+                description: "Просторі та світлі кімнати, панорамні вікна з видом на парк. Квартира повністю готова для проживання. Можлива купівля за програмою єОселя 3% або 7%.",
+                mapCoords: { top: '35%', left: '48%' }
+            },
+            {
+                id: 2,
+                title: "Затишна 1-к квартира біля Озера",
+                price: 42000,
+                area: 39,
+                rooms: 1,
+                floor: "3/9",
+                district: "Зелений Гай",
+                market: "Вторинний",
+                address: "вул. Озерна, 15",
+                eoselya: true,
+                badge: "Акція",
+                image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80",
+                features: ["Засклений балкон", "Тихий двір", "Поруч школа та садок"],
+                description: "Чудова компактна квартира для молодої сім'ї чи здачі в оренду. Тихий зелений район, розвинена інфраструктура.",
+                mapCoords: { top: '60%', left: '30%' }
+            },
+            {
+                id: 3,
+                title: "Простора 3-к квартира з видом на річку",
+                price: 115000,
+                area: 92,
+                rooms: 3,
+                floor: "10/16",
+                district: "Набережна",
+                market: "Новобудова",
+                address: "Набережна Перемоги, 88",
+                eoselya: false,
+                badge: "Преміум",
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80",
+                features: ["Панорамні вікна", "2 санвузли", "Охорона 24/7", "Консьєрж"],
+                description: "Видова квартира з якісним євроремонтом. Всі меблі та техніка залишаються. Зручна транспортна розв'язка.",
+                mapCoords: { top: '25%', left: '70%' }
+            },
+            {
+                id: 4,
+                title: "Стильна 2-к квартира в ЖК 'Північна Вежа'",
+                price: 74000,
+                area: 64,
+                rooms: 2,
+                floor: "8/14",
+                district: "Північний",
+                market: "Новобудова",
+                address: "просп. Миру, 102",
+                eoselya: true,
+                badge: "Новинка",
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80",
+                features: ["Автономне опалення", "Паркінг", "Спортивний майданчик"],
+                description: "Сучасне планування з великою кухнею-вітальнею. Закритий двір без авто. Підходить під програму єОселя.",
+                mapCoords: { top: '75%', left: '62%' }
+            },
+            {
+                id: 5,
+                title: "Елітні 4-к апартаменти в історичному Центрі",
+                price: 185000,
+                area: 130,
+                rooms: 4,
+                floor: "4/5",
+                district: "Центр",
+                market: "Вторинний",
+                address: "вул. Франка, 8",
+                eoselya: false,
+                badge: "Люкс",
+                image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600566753086-37f1a2083323?auto=format&fit=crop&w=800&q=80",
+                features: ["Високі стелі 3.5m", "Камін", "Балкон", "Автономне опалення"],
+                description: "Ексклюзивна пропозиція в царському будинку. Вишукана архітектура, капремонт з заміною всіх перекриттів.",
+                mapCoords: { top: '42%', left: '52%' }
+            },
+            {
+                id: 6,
+                title: "1-к квартира з ремонтом біля метро",
+                price: 49000,
+                area: 42,
+                rooms: 1,
+                floor: "6/10",
+                district: "Північний",
+                market: "Вторинний",
+                address: "вул. Сонячна, 21",
+                eoselya: true,
+                badge: "Топ",
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+                planImage: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+                features: ["Вбудована кухня", "Кондиціонер", "Засклена лоджія"],
+                description: "Ідеальний варіант 'заходь і живи'. Укомплектована всією необхідною побутовою технікою.",
+                mapCoords: { top: '80%', left: '45%' }
+            }
+        ];
+
+        // State variables
+        let properties = [...sampleProperties];
+        let favorites = [];
+        let selectedRoomFilter = 'all';
+        let currentModalProperty = null;
+        let activeInterestRate = 3;
+
+        // Initialize Web Application
+        window.onload = function() {
+            renderProperties(properties);
+            renderMapPins();
+            calculateMortgage();
+        };
+
+        // Render Property Cards
+        function renderProperties(list) {
+            const container = document.getElementById('properties-grid');
+            const countEl = document.getElementById('properties-count');
+            const noResults = document.getElementById('no-results');
+
+            countEl.innerText = list.length;
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                noResults.classList.remove('hidden');
+                noResults.classList.add('flex');
+                return;
+            } else {
+                noResults.classList.add('hidden');
+                noResults.classList.remove('flex');
+            }
+
+            list.forEach(item => {
+                const isFav = favorites.includes(item.id);
+                const sqmPrice = Math.round(item.price / item.area);
+
+                const cardHtml = `
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <!-- Image Header -->
+                            <div class="relative h-48 overflow-hidden bg-slate-100">
+                                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <div class="absolute top-3 left-3 flex gap-2">
+                                    <span class="bg-slate-900/80 backdrop-blur text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                                        ${item.market}
+                                    </span>
+                                    ${item.eoselya ? '<span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">єОселя</span>' : ''}
+                                </div>
+                                <button onclick="toggleFavorite(${item.id}, event)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-slate-600 hover:text-red-500 transition shadow">
+                                    <i class="${isFav ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'} text-lg"></i>
+                                </button>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-5">
+                                <div class="flex items-baseline justify-between mb-1">
+                                    <span class="text-2xl font-extrabold text-brand-700">$${item.price.toLocaleString()}</span>
+                                    <span class="text-xs font-semibold text-slate-400">$${sqmPrice} / м²</span>
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base leading-snug line-clamp-2 hover:text-brand-600 transition cursor-pointer" onclick="openPropertyModal(${item.id})">
+                                    ${item.title}
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                                    <i class="fa-solid fa-location-dot text-slate-400"></i> ${item.address}, ${item.district}
+                                </p>
+
+                                <!-- Specs Grid -->
+                                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center text-xs text-slate-600 font-medium">
+                                    <div class="bg-slate-50 py-1.5 rounded-lg">
+                                        <i class="fa-solid fa-door-open text-brand-600 mr-1"></i> ${item.rooms} кімн.
+                                    </div>
+                                    <div class="bg-slate-50 py-1.5 rounded-lg">
+                                        <i class="fa-solid fa-ruler-combined text-brand-600 mr-1"></i> ${item.area} м²
+                                    </div>
+                                    <div class="bg-slate-50 py-1.5 rounded-lg">
+                                        <i class="fa-solid fa-building text-brand-600 mr-1"></i> ${item.floor} пов.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="px-5 pb-5 pt-2">
+                            <button onclick="openPropertyModal(${item.id})" class="w-full bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition duration-200">
+                                Детальніше
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Room Filter Selection
+        function selectRoomFilter(btn) {
+            document.querySelectorAll('.room-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white', 'active');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            btn.classList.remove('bg-slate-100', 'text-slate-700');
+            btn.classList.add('bg-brand-600', 'text-white', 'active');
+
+            selectedRoomFilter = btn.dataset.room;
+            applyFilters();
+        }
+
+        // Update Price Label
+        function updatePriceLabel(val) {
+            document.getElementById('price-range-label').innerText = `до $${parseInt(val).toLocaleString()}`;
+        }
+
+        // Filter Logic
+        function applyFilters() {
+            const maxPrice = parseInt(document.getElementById('price-filter').value);
+            const keyword = document.getElementById('keyword-search').value.toLowerCase();
+            const sortOption = document.getElementById('sort-select').value;
+            const marketVal = document.getElementById('market-filter').value;
+            const eoselyaOnly = document.getElementById('eoselya-only').checked;
+
+            // Selected districts
+            const selectedDistricts = Array.from(document.querySelectorAll('.district-checkbox:checked')).map(cb => cb.value);
+
+            let filtered = properties.filter(item => {
+                if (item.price > maxPrice) return false;
+                
+                if (selectedRoomFilter !== 'all') {
+                    if (selectedRoomFilter === '4+') {
+                        if (item.rooms < 4) return false;
+                    } else if (item.rooms != selectedRoomFilter) {
+                        return false;
+                    }
+                }
+
+                if (selectedDistricts.length > 0 && !selectedDistricts.includes(item.district)) {
+                    return false;
+                }
+
+                if (marketVal !== 'all' && item.market !== marketVal) {
+                    return false;
+                }
+
+                if (eoselyaOnly && !item.eoselya) {
+                    return false;
+                }
+
+                if (keyword && !item.title.toLowerCase().includes(keyword) && !item.address.toLowerCase().includes(keyword)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            // Sorting Logic
+            if (sortOption === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortOption === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortOption === 'area-desc') {
+                filtered.sort((a, b) => b.area - a.area);
+            } else {
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            renderProperties(filtered);
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('price-filter').value = 200000;
+            updatePriceLabel(200000);
+            document.getElementById('keyword-search').value = '';
+            document.getElementById('market-filter').value = 'all';
+            document.getElementById('eoselya-only').checked = false;
+            document.querySelectorAll('.district-checkbox').forEach(cb => cb.checked = false);
+            
+            const firstRoomBtn = document.querySelector('.room-btn[data-room="all"]');
+            selectRoomFilter(firstRoomBtn);
+        }
+
+        // Search Form Submit Handler
+        function handleSearchSubmit(e) {
+            e.preventDefault();
+            const district = document.getElementById('quick-district').value;
+            const rooms = document.getElementById('quick-rooms').value;
+            const market = document.getElementById('quick-market').value;
+
+            if (district !== 'all') {
+                document.querySelectorAll('.district-checkbox').forEach(cb => {
+                    cb.checked = (cb.value === district);
+                });
+            }
+            if (market !== 'all') {
+                document.getElementById('market-filter').value = market;
+            }
+            if (rooms !== 'all') {
+                const targetBtn = document.querySelector(`.room-btn[data-room="${rooms}"]`);
+                if (targetBtn) selectRoomFilter(targetBtn);
+            }
+
+            applyFilters();
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Favorites Handling
+        function toggleFavorite(id, event) {
+            if (event) event.stopPropagation();
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast("Видалено з обраного");
+            } else {
+                favorites.push(id);
+                showToast("Додано в обране ❤️");
+            }
+
+            document.getElementById('fav-count').innerText = favorites.length;
+            applyFilters();
+            renderFavoritesList();
+        }
+
+        function toggleFavoritesModal() {
+            const modal = document.getElementById('favorites-modal');
+            modal.classList.toggle('hidden');
+            renderFavoritesList();
+        }
+
+        function renderFavoritesList() {
+            const container = document.getElementById('favorites-list');
+            container.innerHTML = '';
+
+            if (favorites.length === 0) {
+                container.innerHTML = '<p class="text-slate-400 text-sm text-center py-8">Список обраного порожній.</p>';
+                return;
+            }
+
+            favorites.forEach(id => {
+                const item = properties.find(p => p.id === id);
+                if (!item) return;
+
+                const itemHtml = `
+                    <div class="flex items-center gap-3 p-2 border border-slate-100 rounded-xl bg-slate-50">
+                        <img src="${item.image}" class="w-16 h-16 object-cover rounded-lg">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-bold text-slate-800 truncate">${item.title}</h4>
+                            <p class="text-xs text-brand-600 font-bold mt-0.5">$${item.price.toLocaleString()}</p>
+                            <p class="text-[10px] text-slate-400">${item.district}, ${item.area} м²</p>
+                        </div>
+                        <button onclick="toggleFavorite(${item.id})" class="text-slate-400 hover:text-red-500 p-2">
+                            <i class="fa-solid fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += itemHtml;
+            });
+        }
+
+        // Modal Property Details Logic
+        function openPropertyModal(id) {
+            const item = properties.find(p => p.id === id);
+            if (!item) return;
+
+            currentModalProperty = item;
+            document.getElementById('modal-title').innerText = item.title;
+            document.getElementById('modal-address').innerText = `${item.address}, ${item.district}`;
+            document.getElementById('modal-price').innerText = `$${item.price.toLocaleString()}`;
+            document.getElementById('modal-sqm-price').innerText = `$${Math.round(item.price / item.area)} / м²`;
+            document.getElementById('modal-area').innerText = `${item.area} м²`;
+            document.getElementById('modal-floor').innerText = item.floor;
+            document.getElementById('modal-rooms').innerText = item.rooms;
+            document.getElementById('modal-description').innerText = item.description;
+            document.getElementById('modal-market-tag').innerText = item.market;
+
+            document.getElementById('modal-main-img').src = item.image;
+            document.getElementById('modal-sub-img1').src = item.planImage;
+            document.getElementById('modal-sub-img2').src = item.image;
+
+            const featuresContainer = document.getElementById('modal-features');
+            featuresContainer.innerHTML = '';
+            item.features.forEach(feat => {
+                featuresContainer.innerHTML += `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-brand-600"></i>
+                        <span>${feat}</span>
+                    </div>
+                `;
+            });
+
+            const isFav = favorites.includes(item.id);
+            const favBtn = document.getElementById('modal-fav-btn');
+            favBtn.innerHTML = `<i class="${isFav ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'}"></i>`;
+
+            document.getElementById('property-modal').classList.remove('hidden');
+        }
+
+        function closePropertyModal() {
+            document.getElementById('property-modal').classList.add('hidden');
+        }
+
+        function toggleModalFavorite() {
+            if (currentModalProperty) {
+                toggleFavorite(currentModalProperty.id);
+                const isFav = favorites.includes(currentModalProperty.id);
+                document.getElementById('modal-fav-btn').innerHTML = `<i class="${isFav ? 'fa-solid fa-heart text-red-500' : 'fa-regular fa-heart'}"></i>`;
+            }
+        }
+
+        // Map Section Logic
+        function renderMapPins() {
+            const container = document.getElementById('map-pins-container');
+            container.innerHTML = '';
+
+            properties.forEach(item => {
+                const pin = document.createElement('div');
+                pin.className = 'absolute cursor-pointer transition-transform hover:scale-125 z-10';
+                pin.style.top = item.mapCoords.top;
+                pin.style.left = item.mapCoords.left;
+
+                pin.innerHTML = `
+                    <div onclick="showMapCard(${item.id})" class="bg-brand-600 text-white font-bold text-xs px-2.5 py-1 rounded-full shadow-lg border-2 border-white flex items-center gap-1">
+                        <i class="fa-solid fa-house text-[10px]"></i>
+                        <span>$${Math.round(item.price/1000)}k</span>
+                    </div>
+                `;
+                container.appendChild(pin);
+            });
+        }
+
+        function showMapCard(id) {
+            const item = properties.find(p => p.id === id);
+            if (!item) return;
+
+            const content = document.getElementById('map-card-content');
+            content.innerHTML = `
+                <div class="flex gap-3 items-center">
+                    <img src="${item.image}" class="w-20 h-20 object-cover rounded-xl">
+                    <div>
+                        <span class="text-xs font-bold text-brand-600">$${item.price.toLocaleString()}</span>
+                        <h4 class="font-bold text-xs text-slate-800 leading-tight">${item.title}</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">${item.area} м² • ${item.rooms} кімн.</p>
+                        <button onclick="openPropertyModal(${item.id})" class="mt-2 text-xs font-semibold text-brand-600 hover:underline">
+                            Переглянути об'єкт →
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('map-card-popup').classList.remove('hidden');
+        }
+
+        function closeMapCard() {
+            document.getElementById('map-card-popup').classList.add('hidden');
+        }
+
+        // Mortgage Calculator Logic
+        function setInterestRate(rate, btn) {
+            activeInterestRate = rate;
+            document.querySelectorAll('.rate-btn').forEach(b => {
+                b.classList.remove('bg-brand-600', 'text-white', 'border-brand-500', 'active');
+                b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+            });
+            btn.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+            btn.classList.add('bg-brand-600', 'text-white', 'border-brand-500', 'active');
+
+            calculateMortgage();
+        }
+
+        function calculateMortgage() {
+            const price = parseInt(document.getElementById('calc-price').value);
+            const downPercent = parseInt(document.getElementById('calc-downpayment').value);
+            const years = parseInt(document.getElementById('calc-term').value);
+
+            document.getElementById('calc-price-val').innerText = `$${price.toLocaleString()}`;
+            
+            const downAmount = Math.round(price * (downPercent / 100));
+            document.getElementById('calc-down-val').innerText = `${downPercent}% ($${downAmount.toLocaleString()})`;
+            document.getElementById('calc-term-val').innerText = `${years} років`;
+
+            const loanAmount = price - downAmount;
+            const monthlyRate = (activeInterestRate / 100) / 12;
+            const totalMonths = years * 12;
+
+            // Mortgage annuity payment formula
+            const monthlyPayment = Math.round((loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1));
+            const totalPaid = monthlyPayment * totalMonths;
+            const overpayment = totalPaid - loanAmount;
+
+            document.getElementById('calc-monthly-payment').innerText = `$${monthlyPayment.toLocaleString()} / міс.`;
+            document.getElementById('calc-loan-amount').innerText = `$${loanAmount.toLocaleString()}`;
+            document.getElementById('calc-overpayment').innerText = `$${overpayment.toLocaleString()}`;
+            document.getElementById('calc-total-paid').innerText = `$${totalPaid.toLocaleString()}`;
+
+            // Visual breakdown bar
+            const bodyPercent = Math.round((loanAmount / totalPaid) * 100);
+            const overpaymentPercent = 100 - bodyPercent;
+            document.getElementById('calc-bar-body').style.width = `${bodyPercent}%`;
+            document.getElementById('calc-bar-overpayment').style.width = `${overpaymentPercent}%`;
+        }
+
+        // Add New Property Listing Handler
+        function handleAddProperty(e) {
+            e.preventDefault();
+            showToast("Заявка на публікацію відправлена! Менеджер зв'яжеться з вами.");
+            e.target.reset();
+        }
+
+        // Consultation Modal Logic
+        function openConsultationModal(title = "Замовити консультацію") {
+            document.getElementById('consultation-title').innerText = title;
+            document.getElementById('consultation-modal').classList.remove('hidden');
+        }
+
+        function closeConsultationModal() {
+            document.getElementById('consultation-modal').classList.add('hidden');
+        }
+
+        function handleConsultationSubmit(e) {
+            e.preventDefault();
+            closeConsultationModal();
+            showToast("Дякуємо! Заявку прийнято. Очікуйте на дзвінок.");
+            e.target.reset();
+        }
+
+        // Mobile Menu Drawer
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Toast Notification Function
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm border border-slate-700 toast-enter';
+            toast.innerHTML = `
+                <i class="fa-solid fa-circle-check text-brand-500"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('toast-enter-active');
+            }, 10);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
